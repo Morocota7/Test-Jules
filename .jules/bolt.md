@@ -1,0 +1,3 @@
+## 2024-05-08 - React List Memoization and Helper Hoisting
+**Learning:** Initializing state with mock data directly in `useState` instead of using `useEffect` avoids an unnecessary initial render cycle. Wrapping complex filtering/sorting logic in `useMemo` significantly reduces CPU load during frequent state updates like search input changes. Hoisting static helper functions outside the component prevents them from being redeclared on every render.
+**Action:** Always check if initial state can be set directly from imported constants. Identify and memoize derived state that depends on multiple inputs (e.g., search term and filters). Hoist logic that doesn't depend on component props or state.
