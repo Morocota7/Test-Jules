@@ -1,10 +1,26 @@
-export const analyzeSentiment = (text: string) => {
-  const keywords = text.toLowerCase().split(/\W+/);
-  const positive = ["gracias", "excelente", "bueno", "genial", "encanta", "perfecto"];
-  const negative = ["problema", "error", "mal", "queja", "roto", "lento", "peor"];
+const POSITIVE_WORDS = new Set(["gracias", "excelente", "bueno", "genial", "encanta", "perfecto"]);
+const NEGATIVE_WORDS = new Set(["problema", "error", "mal", "queja", "roto", "lento", "peor"]);
 
-  const posMatches = keywords.filter(w => positive.includes(w)).length;
-  const negMatches = keywords.filter(w => negative.includes(w)).length;
+/**
+ * Analyzes the sentiment of a given text based on keyword matching.
+ * Optimized with O(1) Set lookups and single-pass iteration.
+ */
+export const analyzeSentiment = (text: string): "positive" | "negative" | "neutral" => {
+  if (!text) return "neutral";
 
-  return posMatches > negMatches ? "positive" : negMatches > posMatches ? "negative" : "neutral";
+  const words = text.toLowerCase().split(/\W+/);
+  let posMatches = 0;
+  let negMatches = 0;
+
+  for (const word of words) {
+    if (POSITIVE_WORDS.has(word)) {
+      posMatches++;
+    } else if (NEGATIVE_WORDS.has(word)) {
+      negMatches++;
+    }
+  }
+
+  if (posMatches > negMatches) return "positive";
+  if (negMatches > posMatches) return "negative";
+  return "neutral";
 };
