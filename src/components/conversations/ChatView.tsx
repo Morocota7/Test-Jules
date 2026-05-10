@@ -1,5 +1,5 @@
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Conversation, Message, MessageSource, SentimentType, ConversationStatus } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -9,10 +9,29 @@ import { Switch } from "@/components/ui/switch";
 import { FaInstagram, FaFacebook, FaWhatsapp } from "react-icons/fa";
 import { FiSend, FiPaperclip, FiSmile, FiClock, FiCheck, FiCheckCircle } from "react-icons/fi";
 import { generateId } from "@/utils/mock-data";
+import { analyzeSentiment } from "@/utils/sentiment";
 
 interface ChatViewProps {
   conversation: Conversation | null;
 }
+
+// BOLT: Hoisting helper functions outside the component to avoid re-creation on every render
+const getPlatformIcon = (platform: MessageSource) => {
+  switch (platform) {
+    case "instagram":
+      return <FaInstagram className="text-[#E1306C]" />;
+    case "facebook":
+      return <FaFacebook className="text-[#1877F2]" />;
+    case "whatsapp":
+      return <FaWhatsapp className="text-[#25D366]" />;
+    default:
+      return null;
+  }
+};
+
+const formatTime = (date: Date) => {
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
 
 export const ChatView = ({ conversation }: ChatViewProps) => {
   const [message, setMessage] = useState("");
@@ -33,20 +52,21 @@ export const ChatView = ({ conversation }: ChatViewProps) => {
     }
   }, [conversation]);
 
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, [messages, scrollToBottom]);
 
   const handleSendMessage = () => {
     if (!message.trim() || !conversation) return;
 
+    const currentMessage = message;
     const newMessage: Message = {
       id: generateId(),
-      content: message,
+      content: currentMessage,
       timestamp: new Date(),
       source: conversation.platform,
       senderId: "system",
@@ -60,42 +80,10 @@ export const ChatView = ({ conversation }: ChatViewProps) => {
 
     // Simular una respuesta automática después de 1-2 segundos
     setTimeout(() => {
-      analyzeSentiment(message);
+      // BOLT: Using the optimized utility instead of local duplicated logic
+      const sentiment = analyzeSentiment(currentMessage);
+      console.log(`Análisis de sentimiento: ${sentiment}`);
     }, 1000);
-  };
-
-  const analyzeSentiment = (text: string) => {
-    // Simulación de análisis de sentimiento
-    // En una implementación real, esto se haría con una API de NLP
-    const keywords = text.toLowerCase().split(" ");
-    const positiveWords = ["gracias", "excelente", "bueno", "genial", "encanta"];
-    const negativeWords = ["problema", "error", "mal", "queja", "dañado"];
-
-    const positiveMatches = keywords.filter(word => positiveWords.includes(word)).length;
-    const negativeMatches = keywords.filter(word => negativeWords.includes(word)).length;
-
-    let sentiment: SentimentType = "neutral";
-    if (positiveMatches > negativeMatches) sentiment = "positive";
-    if (negativeMatches > positiveMatches) sentiment = "negative";
-
-    console.log(`Análisis de sentimiento: ${sentiment}`);
-  };
-
-  const getPlatformIcon = (platform: MessageSource) => {
-    switch (platform) {
-      case "instagram":
-        return <FaInstagram className="text-[#E1306C]" />;
-      case "facebook":
-        return <FaFacebook className="text-[#1877F2]" />;
-      case "whatsapp":
-        return <FaWhatsapp className="text-[#25D366]" />;
-      default:
-        return null;
-    }
-  };
-
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   if (!conversation) {
