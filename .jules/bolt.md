@@ -1,0 +1,1 @@
+## 2026-05-10 - [Initial State & Memoization] | **Learning:** [Initializing React state directly with imported constants avoids an unnecessary extra render cycle compared to useEffect. Memoizing expensive list filters prevents UI lag during interaction.] | **Action:** [Prefer direct state initialization and useMemo for derived data lists.]
