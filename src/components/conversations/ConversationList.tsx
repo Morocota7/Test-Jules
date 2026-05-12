@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState, useMemo } from "react";
 import { Conversation, MessageSource } from "@/types";
 import { mockConversations } from "@/utils/mock-data";
 import { FaInstagram, FaFacebook, FaWhatsapp } from "react-icons/fa";
@@ -14,61 +14,71 @@ interface ConversationListProps {
   selectedConversationId?: string;
 }
 
+const getPlatformIcon = (platform: MessageSource) => {
+  switch (platform) {
+    case "instagram":
+      return <FaInstagram className="text-[#E1306C]" />;
+    case "facebook":
+      return <FaFacebook className="text-[#1877F2]" />;
+    case "whatsapp":
+      return <FaWhatsapp className="text-[#25D366]" />;
+    default:
+      return null;
+  }
+};
+
+const formatLastActivity = (date: Date) => {
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const diffHours = Math.floor(diff / (1000 * 60 * 60));
+  const diffMinutes = Math.floor(diff / (1000 * 60));
+
+  if (diffDays > 0) {
+    return `Hace ${diffDays} día${diffDays > 1 ? "s" : ""}`;
+  } else if (diffHours > 0) {
+    return `Hace ${diffHours} hora${diffHours > 1 ? "s" : ""}`;
+  } else if (diffMinutes > 0) {
+    return `Hace ${diffMinutes} min`;
+  } else {
+    return "Ahora mismo";
+  }
+};
+
+/**
+ * ConversationList component optimized for performance.
+ *
+ * Performance Improvements:
+ * 1. Initial State: conversations are initialized directly from mock data to avoid a double-render on mount.
+ * 2. Memoization: filteredConversations uses useMemo to prevent expensive filtering and sorting on every render.
+ * 3. Hoisting: Helper functions are moved outside the component to avoid re-creation on every render cycle.
+ * 4. Search Optimization: searchTerm.toLowerCase() is calculated once outside the filter loops.
+ */
 export const ConversationList = ({
   onSelectConversation,
   selectedConversationId,
 }: ConversationListProps) => {
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  // Initialize state directly to avoid extra render cycle on mount
+  const [conversations, setConversations] = useState<Conversation[]>(mockConversations);
   const [searchTerm, setSearchTerm] = useState("");
   const [filter, setFilter] = useState<MessageSource | "all">("all");
 
-  useEffect(() => {
-    // Load conversations from mock data or API
-    setConversations(mockConversations);
-  }, []);
+  // Memoize filtered and sorted list to prevent unnecessary computations
+  const filteredConversations = useMemo(() => {
+    const term = searchTerm.toLowerCase();
 
-  const filteredConversations = conversations
-    .filter((conv) =>
-      filter === "all" || conv.platform === filter
-    )
-    .filter((conv) =>
-      conv.contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      conv.messages.some(msg =>
-        msg.content.toLowerCase().includes(searchTerm.toLowerCase())
+    return conversations
+      .filter((conv) =>
+        filter === "all" || conv.platform === filter
       )
-    )
-    .sort((a, b) => b.lastActivity.getTime() - a.lastActivity.getTime());
-
-  const getPlatformIcon = (platform: MessageSource) => {
-    switch (platform) {
-      case "instagram":
-        return <FaInstagram className="text-[#E1306C]" />;
-      case "facebook":
-        return <FaFacebook className="text-[#1877F2]" />;
-      case "whatsapp":
-        return <FaWhatsapp className="text-[#25D366]" />;
-      default:
-        return null;
-    }
-  };
-
-  const formatLastActivity = (date: Date) => {
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    const diffMinutes = Math.floor(diff / (1000 * 60));
-
-    if (diffDays > 0) {
-      return `Hace ${diffDays} día${diffDays > 1 ? "s" : ""}`;
-    } else if (diffHours > 0) {
-      return `Hace ${diffHours} hora${diffHours > 1 ? "s" : ""}`;
-    } else if (diffMinutes > 0) {
-      return `Hace ${diffMinutes} min`;
-    } else {
-      return "Ahora mismo";
-    }
-  };
+      .filter((conv) =>
+        conv.contact.name.toLowerCase().includes(term) ||
+        conv.messages.some(msg =>
+          msg.content.toLowerCase().includes(term)
+        )
+      )
+      .sort((a, b) => b.lastActivity.getTime() - a.lastActivity.getTime());
+  }, [conversations, searchTerm, filter]);
 
   return (
     <div className="h-full flex flex-col border-r border-gray-200 bg-white">
