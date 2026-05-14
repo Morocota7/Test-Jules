@@ -1,10 +1,25 @@
+const positiveKeywords = new Set(["gracias", "excelente", "bueno", "genial", "encanta", "perfecto"]);
+const negativeKeywords = new Set(["problema", "error", "mal", "queja", "roto", "lento", "peor"]);
+
+/**
+ * Analyzes the sentiment of a given text.
+ * Optimized with Sets for O(1) keyword lookups and a single pass over the tokens.
+ */
 export const analyzeSentiment = (text: string) => {
   const keywords = text.toLowerCase().split(/\W+/);
-  const positive = ["gracias", "excelente", "bueno", "genial", "encanta", "perfecto"];
-  const negative = ["problema", "error", "mal", "queja", "roto", "lento", "peor"];
 
-  const posMatches = keywords.filter(w => positive.includes(w)).length;
-  const negMatches = keywords.filter(w => negative.includes(w)).length;
+  let posMatches = 0;
+  let negMatches = 0;
 
-  return posMatches > negMatches ? "positive" : negMatches > posMatches ? "negative" : "neutral";
+  for (const word of keywords) {
+    if (positiveKeywords.has(word)) {
+      posMatches++;
+    } else if (negativeKeywords.has(word)) {
+      negMatches++;
+    }
+  }
+
+  if (posMatches > negMatches) return "positive";
+  if (negMatches > posMatches) return "negative";
+  return "neutral";
 };
