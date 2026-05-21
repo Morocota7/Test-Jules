@@ -1,6 +1,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Conversation, Message, MessageSource, SentimentType, ConversationStatus } from "@/types";
+import { analyzeSentiment } from "@/utils/sentiment";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -60,25 +61,9 @@ export const ChatView = ({ conversation }: ChatViewProps) => {
 
     // Simular una respuesta automática después de 1-2 segundos
     setTimeout(() => {
-      analyzeSentiment(message);
+      const sentiment = analyzeSentiment(message);
+      console.log(`Análisis de sentimiento: ${sentiment}`);
     }, 1000);
-  };
-
-  const analyzeSentiment = (text: string) => {
-    // Simulación de análisis de sentimiento
-    // En una implementación real, esto se haría con una API de NLP
-    const keywords = text.toLowerCase().split(" ");
-    const positiveWords = ["gracias", "excelente", "bueno", "genial", "encanta"];
-    const negativeWords = ["problema", "error", "mal", "queja", "dañado"];
-
-    const positiveMatches = keywords.filter(word => positiveWords.includes(word)).length;
-    const negativeMatches = keywords.filter(word => negativeWords.includes(word)).length;
-
-    let sentiment: SentimentType = "neutral";
-    if (positiveMatches > negativeMatches) sentiment = "positive";
-    if (negativeMatches > positiveMatches) sentiment = "negative";
-
-    console.log(`Análisis de sentimiento: ${sentiment}`);
   };
 
   const getPlatformIcon = (platform: MessageSource) => {
