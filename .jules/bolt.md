@@ -1,0 +1,2 @@
+## 2026-05-24 - Initial State Performance | **Learning:** Initializing state with `useEffect` causes an unnecessary second render on mount. | **Action:** Directly initialize state with constants or mock data in `useState` when possible.
+## 2026-05-24 - Selector Strict Mode | **Learning:** Playwright's `get_by_text` can fail in strict mode if multiple elements (e.g., links and buttons) contain the same text fragment. | **Action:** Use more specific locators like `get_by_role(role, name=...)` to disambiguate.
