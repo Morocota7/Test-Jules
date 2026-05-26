@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { FaInstagram, FaFacebook, FaWhatsapp } from "react-icons/fa";
 import { FiSend, FiPaperclip, FiSmile, FiClock, FiCheck, FiCheckCircle } from "react-icons/fi";
 import { generateId } from "@/utils/mock-data";
+import { analyzeSentiment as analyzeSentimentUtil } from "@/utils/sentiment";
 
 interface ChatViewProps {
   conversation: Conversation | null;
@@ -60,25 +61,10 @@ export const ChatView = ({ conversation }: ChatViewProps) => {
 
     // Simular una respuesta automática después de 1-2 segundos
     setTimeout(() => {
-      analyzeSentiment(message);
+      // Use the centralized utility for sentiment analysis
+      const sentiment = analyzeSentimentUtil(message);
+      console.log(`Análisis de sentimiento (Bolt-optimized): ${sentiment}`);
     }, 1000);
-  };
-
-  const analyzeSentiment = (text: string) => {
-    // Simulación de análisis de sentimiento
-    // En una implementación real, esto se haría con una API de NLP
-    const keywords = text.toLowerCase().split(" ");
-    const positiveWords = ["gracias", "excelente", "bueno", "genial", "encanta"];
-    const negativeWords = ["problema", "error", "mal", "queja", "dañado"];
-
-    const positiveMatches = keywords.filter(word => positiveWords.includes(word)).length;
-    const negativeMatches = keywords.filter(word => negativeWords.includes(word)).length;
-
-    let sentiment: SentimentType = "neutral";
-    if (positiveMatches > negativeMatches) sentiment = "positive";
-    if (negativeMatches > positiveMatches) sentiment = "negative";
-
-    console.log(`Análisis de sentimiento: ${sentiment}`);
   };
 
   const getPlatformIcon = (platform: MessageSource) => {
