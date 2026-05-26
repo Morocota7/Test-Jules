@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Conversation, MessageSource } from "@/types";
 import { mockConversations } from "@/utils/mock-data";
 import { FaInstagram, FaFacebook, FaWhatsapp } from "react-icons/fa";
@@ -14,6 +14,37 @@ interface ConversationListProps {
   selectedConversationId?: string;
 }
 
+const getPlatformIcon = (platform: MessageSource) => {
+  switch (platform) {
+    case "instagram":
+      return <FaInstagram className="text-[#E1306C]" />;
+    case "facebook":
+      return <FaFacebook className="text-[#1877F2]" />;
+    case "whatsapp":
+      return <FaWhatsapp className="text-[#25D366]" />;
+    default:
+      return null;
+  }
+};
+
+const formatLastActivity = (date: Date) => {
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const diffHours = Math.floor(diff / (1000 * 60 * 60));
+  const diffMinutes = Math.floor(diff / (1000 * 60));
+
+  if (diffDays > 0) {
+    return `Hace ${diffDays} día${diffDays > 1 ? "s" : ""}`;
+  } else if (diffHours > 0) {
+    return `Hace ${diffHours} hora${diffHours > 1 ? "s" : ""}`;
+  } else if (diffMinutes > 0) {
+    return `Hace ${diffMinutes} min`;
+  } else {
+    return "Ahora mismo";
+  }
+};
+
 export const ConversationList = ({
   onSelectConversation,
   selectedConversationId,
@@ -27,48 +58,26 @@ export const ConversationList = ({
     setConversations(mockConversations);
   }, []);
 
-  const filteredConversations = conversations
-    .filter((conv) =>
-      filter === "all" || conv.platform === filter
-    )
-    .filter((conv) =>
-      conv.contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      conv.messages.some(msg =>
-        msg.content.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    )
-    .sort((a, b) => b.lastActivity.getTime() - a.lastActivity.getTime());
+  const filteredConversations = useMemo(() => {
+    const searchLower = searchTerm.toLowerCase();
 
-  const getPlatformIcon = (platform: MessageSource) => {
-    switch (platform) {
-      case "instagram":
-        return <FaInstagram className="text-[#E1306C]" />;
-      case "facebook":
-        return <FaFacebook className="text-[#1877F2]" />;
-      case "whatsapp":
-        return <FaWhatsapp className="text-[#25D366]" />;
-      default:
-        return null;
-    }
-  };
+    return conversations
+      .filter((conv) => {
+        // First filter by platform
+        if (filter !== "all" && conv.platform !== filter) return false;
 
-  const formatLastActivity = (date: Date) => {
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    const diffMinutes = Math.floor(diff / (1000 * 60));
+        // Then filter by search term (if provided)
+        if (!searchLower) return true;
 
-    if (diffDays > 0) {
-      return `Hace ${diffDays} día${diffDays > 1 ? "s" : ""}`;
-    } else if (diffHours > 0) {
-      return `Hace ${diffHours} hora${diffHours > 1 ? "s" : ""}`;
-    } else if (diffMinutes > 0) {
-      return `Hace ${diffMinutes} min`;
-    } else {
-      return "Ahora mismo";
-    }
-  };
+        const nameMatches = conv.contact.name.toLowerCase().includes(searchLower);
+        if (nameMatches) return true;
+
+        return conv.messages.some(msg =>
+          msg.content.toLowerCase().includes(searchLower)
+        );
+      })
+      .sort((a, b) => b.lastActivity.getTime() - a.lastActivity.getTime());
+  }, [conversations, searchTerm, filter]);
 
   return (
     <div className="h-full flex flex-col border-r border-gray-200 bg-white">
