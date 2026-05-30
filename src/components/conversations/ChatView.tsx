@@ -1,6 +1,6 @@
 
 import { useState, useRef, useEffect } from "react";
-import { Conversation, Message, MessageSource, SentimentType, ConversationStatus } from "@/types";
+import { Conversation, Message, MessageSource, ConversationStatus } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { FaInstagram, FaFacebook, FaWhatsapp } from "react-icons/fa";
 import { FiSend, FiPaperclip, FiSmile, FiClock, FiCheck, FiCheckCircle } from "react-icons/fi";
 import { generateId } from "@/utils/mock-data";
+import { analyzeSentiment } from "@/utils/sentiment";
 
 interface ChatViewProps {
   conversation: Conversation | null;
@@ -44,9 +45,13 @@ export const ChatView = ({ conversation }: ChatViewProps) => {
   const handleSendMessage = () => {
     if (!message.trim() || !conversation) return;
 
+    // Optimization/Fix: Capture the message in a local constant before clearing the state
+    // This avoids potential closure issues and ensures we analyze the correct text.
+    const currentMessage = message;
+
     const newMessage: Message = {
       id: generateId(),
-      content: message,
+      content: currentMessage,
       timestamp: new Date(),
       source: conversation.platform,
       senderId: "system",
@@ -58,27 +63,11 @@ export const ChatView = ({ conversation }: ChatViewProps) => {
     setMessages([...messages, newMessage]);
     setMessage("");
 
-    // Simular una respuesta automática después de 1-2 segundos
+    // Use the centralized and optimized sentiment analysis utility
     setTimeout(() => {
-      analyzeSentiment(message);
+      const sentiment = analyzeSentiment(currentMessage);
+      console.log(`Análisis de sentimiento (centralizado): ${sentiment}`);
     }, 1000);
-  };
-
-  const analyzeSentiment = (text: string) => {
-    // Simulación de análisis de sentimiento
-    // En una implementación real, esto se haría con una API de NLP
-    const keywords = text.toLowerCase().split(" ");
-    const positiveWords = ["gracias", "excelente", "bueno", "genial", "encanta"];
-    const negativeWords = ["problema", "error", "mal", "queja", "dañado"];
-
-    const positiveMatches = keywords.filter(word => positiveWords.includes(word)).length;
-    const negativeMatches = keywords.filter(word => negativeWords.includes(word)).length;
-
-    let sentiment: SentimentType = "neutral";
-    if (positiveMatches > negativeMatches) sentiment = "positive";
-    if (negativeMatches > positiveMatches) sentiment = "negative";
-
-    console.log(`Análisis de sentimiento: ${sentiment}`);
   };
 
   const getPlatformIcon = (platform: MessageSource) => {
