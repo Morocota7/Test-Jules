@@ -1,0 +1,3 @@
+## 2025-05-14 - Randomized Mock Data and Verification
+**Learning:** The application uses `Math.random()` in `src/utils/mock-data.ts` to generate contacts and conversations. This means that specific data (like contact names) cannot be guaranteed to exist across different runs, which can cause Playwright verification scripts that search for hardcoded strings to fail.
+**Action:** When writing verification scripts, first capture the initial state or use more generic selectors. If searching for specific data, inspect the DOM or take an initial screenshot to identify valid search terms before attempting to filter.
