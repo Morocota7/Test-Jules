@@ -15,16 +15,16 @@ interface SentimentChartProps {
   title?: string;
 }
 
+// Hoist static data to avoid re-allocation on every render
+const SENTIMENT_DATA: SentimentData[] = [
+  { name: "Positivos", value: 65, color: "#68D391" },  // verde
+  { name: "Neutrales", value: 25, color: "#F6AD55" },  // naranja
+  { name: "Negativos", value: 10, color: "#FC8181" },  // rojo
+];
+
 export const SentimentChart = ({ title = "Análisis de Sentimiento" }: SentimentChartProps) => {
   const [timeRange, setTimeRange] = useState("7d");
   const [platform, setPlatform] = useState<MessageSource | "all">("all");
-
-  // Datos simulados - En una aplicación real, estos datos vendrían de una API
-  const sentimentData: SentimentData[] = [
-    { name: "Positivos", value: 65, color: "#68D391" },  // verde
-    { name: "Neutrales", value: 25, color: "#F6AD55" },  // naranja
-    { name: "Negativos", value: 10, color: "#FC8181" },  // rojo
-  ];
 
   return (
     <Card className="bg-white">
@@ -63,7 +63,7 @@ export const SentimentChart = ({ title = "Análisis de Sentimiento" }: Sentiment
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
-                data={sentimentData}
+                data={SENTIMENT_DATA}
                 cx="50%"
                 cy="50%"
                 innerRadius={60}
@@ -72,7 +72,7 @@ export const SentimentChart = ({ title = "Análisis de Sentimiento" }: Sentiment
                 paddingAngle={5}
                 dataKey="value"
               >
-                {sentimentData.map((entry, index) => (
+                {SENTIMENT_DATA.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
@@ -89,7 +89,7 @@ export const SentimentChart = ({ title = "Análisis de Sentimiento" }: Sentiment
           </ResponsiveContainer>
         </div>
         <div className="grid grid-cols-3 gap-4 mt-2">
-          {sentimentData.map((item) => (
+          {SENTIMENT_DATA.map((item) => (
             <div key={item.name} className="text-center">
               <div
                 className="text-lg font-bold"

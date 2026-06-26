@@ -2,6 +2,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FiBarChart2 } from "react-icons/fi"
 
+const TOPICS = [
+  { topic: "Consultas de producto", count: 86, sentiment: "positive" },
+  { topic: "Tiempos de entrega", count: 64, sentiment: "neutral" },
+  { topic: "Proceso de devolución", count: 42, sentiment: "negative" },
+  { topic: "Atención al cliente", count: 38, sentiment: "positive" },
+  { topic: "Precios y promociones", count: 27, sentiment: "neutral" },
+];
+
 const TrendingTopics = () => {
   return (
     <Card className="bg-white">
@@ -10,13 +18,7 @@ const TrendingTopics = () => {
       </CardHeader>
       <CardContent className="pt-2">
         <div className="space-y-3">
-          {[
-            { topic: "Consultas de producto", count: 86, sentiment: "positive" },
-            { topic: "Tiempos de entrega", count: 64, sentiment: "neutral" },
-            { topic: "Proceso de devolución", count: 42, sentiment: "negative" },
-            { topic: "Atención al cliente", count: 38, sentiment: "positive" },
-            { topic: "Precios y promociones", count: 27, sentiment: "neutral" },
-          ].map((item, index) => (
+          {TOPICS.map((item, index) => (
             <div key={index} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div
