@@ -2,6 +2,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FaInstagram, FaFacebook, FaWhatsapp } from "react-icons/fa"
 
+const RECENT_CONVERSATIONS = [
+  { initials: "MG", name: "María García", icon: <FaInstagram className="text-[#E1306C] text-xs" />, lastMsg: "¿Tienen disponibilidad?", time: "12m" },
+  { initials: "JL", name: "Juan López", icon: <FaFacebook className="text-[#1877F2] text-xs" />, lastMsg: "Gracias por la ayuda", time: "1h" },
+  { initials: "AP", name: "Ana Pérez", icon: <FaWhatsapp className="text-[#25D366] text-xs" />, lastMsg: "Necesito cambiar mi pedido", time: "3h" },
+  { initials: "CR", name: "Carlos Rodríguez", icon: <FaInstagram className="text-[#E1306C] text-xs" />, lastMsg: "¿Cuándo llega mi envío?", time: "5h" },
+  { initials: "LS", name: "Laura Sánchez", icon: <FaFacebook className="text-[#1877F2] text-xs" />, lastMsg: "Quiero hacer una consulta", time: "8h" },
+];
+
 const RecentConversations = () => {
   return (
     <Card className="bg-white">
@@ -10,29 +18,24 @@ const RecentConversations = () => {
       </CardHeader>
       <CardContent className="pt-2">
         <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, index) => (
+          {RECENT_CONVERSATIONS.map((conv, index) => (
             <div key={index} className="flex items-center justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs">
-                  {["MG", "JL", "AP", "CR", "LS"][index]}
+                  {conv.initials}
                 </div>
                 <div>
                   <div className="font-medium text-sm flex items-center gap-1">
-                    {["María García", "Juan López", "Ana Pérez", "Carlos Rodríguez", "Laura Sánchez"][index]}
-                    {[<FaInstagram key="i" className="text-[#E1306C] text-xs" />,
-                      <FaFacebook key="f" className="text-[#1877F2] text-xs" />,
-                      <FaWhatsapp key="w" className="text-[#25D366] text-xs" />,
-                      <FaInstagram key="i2" className="text-[#E1306C] text-xs" />,
-                      <FaFacebook key="f2" className="text-[#1877F2] text-xs" />
-                    ][index]}
+                    {conv.name}
+                    {conv.icon}
                   </div>
                   <div className="text-xs text-gray-500">
-                    {["¿Tienen disponibilidad?", "Gracias por la ayuda", "Necesito cambiar mi pedido", "¿Cuándo llega mi envío?", "Quiero hacer una consulta"][index]}
+                    {conv.lastMsg}
                   </div>
                 </div>
               </div>
               <div className="text-xs text-gray-500">
-                {["12m", "1h", "3h", "5h", "8h"][index]}
+                {conv.time}
               </div>
             </div>
           ))}
